@@ -16,7 +16,9 @@ const FILTER_KEYS: (keyof FilterValues)[] = [
   "perPage",
 ];
 
-type SearchParamRecord = Record<string, string | string[] | undefined>;
+type SearchParamValue = string | string[] | undefined;
+type SearchParamRecord = Record<string, SearchParamValue>;
+type SearchParamsLike = Pick<URLSearchParams, "get">;
 
 export function parseFilters(searchParams: SearchParamRecord): FilterValues {
   const parsed = filterSchema.parse({
@@ -46,6 +48,22 @@ export function parseFilters(searchParams: SearchParamRecord): FilterValues {
   }
 
   return parsed;
+}
+
+export function searchParamsToRecord(searchParams: SearchParamsLike): SearchParamRecord {
+  return {
+    q: searchParams.get("q") ?? undefined,
+    category: searchParams.get("category") ?? undefined,
+    stock: searchParams.get("stock") ?? undefined,
+    brands: searchParams.get("brands") ?? undefined,
+    minRating: searchParams.get("minRating") ?? undefined,
+    priceFrom: searchParams.get("priceFrom") ?? undefined,
+    priceTo: searchParams.get("priceTo") ?? undefined,
+    tags: searchParams.get("tags") ?? undefined,
+    sort: searchParams.get("sort") ?? undefined,
+    page: searchParams.get("page") ?? undefined,
+    perPage: searchParams.get("perPage") ?? undefined,
+  };
 }
 
 export function createQueryString(
@@ -99,11 +117,11 @@ export function buildHrefFromFilters(
   return query ? `${pathname}?${query}` : pathname;
 }
 
-function getStringParam(value: string | string[] | undefined) {
+function getStringParam(value: SearchParamValue) {
   return typeof value === "string" ? value : "";
 }
 
-function getOptionalStringParam(value: string | string[] | undefined) {
+function getOptionalStringParam(value: SearchParamValue) {
   const normalizedValue = getStringParam(value);
   return normalizedValue || undefined;
 }

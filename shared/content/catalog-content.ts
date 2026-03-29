@@ -1,5 +1,3 @@
-import "server-only";
-
 export const CATALOG_BADGE_TEXT = "Faceted catalog demo";
 
 export const CATALOG_TITLE = "Product Catalog Filter Engine";
