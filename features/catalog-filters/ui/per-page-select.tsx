@@ -1,16 +1,16 @@
 "use client";
 
-import {FilterSelectField} from "@/features/catalog-filters/ui/filter-select-field";
-import {PER_PAGE_OPTIONS} from "@/features/catalog-filters/model/filter-config";
-import {useFilterParams} from "@/features/catalog-filters/model/use-filter-params";
-import {PerPageValue} from "@/features/catalog-filters/model/filter-schema";
+import { FilterSelectField } from "@/features/catalog-filters/ui/filter-select-field";
+import { PER_PAGE_OPTIONS } from "@/features/catalog-filters/model/filter-config";
+import { useFilterParams } from "@/features/catalog-filters/model/use-filter-params";
+import { PerPageValue } from "@/features/catalog-filters/model/filter-schema";
 
 type Props = {
     value: PerPageValue;
 };
 
-export function PerPageSelect({value}: Props) {
-    const {updateFilters} = useFilterParams();
+export function PerPageSelect({ value }: Props) {
+    const { updateFilters } = useFilterParams();
 
     return (
         <FilterSelectField

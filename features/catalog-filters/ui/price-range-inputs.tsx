@@ -1,8 +1,8 @@
 "use client";
 
-import {useEffect, useRef} from "react";
-import {Input} from "@/shared/ui/input";
-import {useFilterParams} from "@/features/catalog-filters/model/use-filter-params";
+import { useEffect, useRef } from "react";
+import { Input } from "@/shared/ui/input";
+import { useFilterParams } from "@/features/catalog-filters/model/use-filter-params";
 
 type Props = {
     priceFrom?: number;
@@ -11,13 +11,8 @@ type Props = {
     maxPrice: number;
 };
 
-export function PriceRangeInputs({
-                                     priceFrom,
-                                     priceTo,
-                                     minPrice,
-                                     maxPrice,
-                                 }: Props) {
-    const {updateFilters} = useFilterParams();
+export function PriceRangeInputs({ priceFrom, priceTo, minPrice, maxPrice }: Props) {
+    const { updateFilters } = useFilterParams();
 
     const fromRef = useRef<HTMLInputElement | null>(null);
     const toRef = useRef<HTMLInputElement | null>(null);
@@ -60,9 +55,7 @@ export function PriceRangeInputs({
                 : undefined;
 
         const safeTo =
-            normalizedTo !== undefined && Number.isFinite(normalizedTo)
-                ? normalizedTo
-                : undefined;
+            normalizedTo !== undefined && Number.isFinite(normalizedTo) ? normalizedTo : undefined;
 
         if (
             safeFrom === lastCommittedRef.current.priceFrom &&
@@ -98,10 +91,7 @@ export function PriceRangeInputs({
 
             <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
-                    <label
-                        htmlFor="price-from"
-                        className="block text-sm text-muted-foreground"
-                    >
+                    <label htmlFor="price-from" className="block text-sm text-muted-foreground">
                         From
                     </label>
                     <Input
@@ -120,10 +110,7 @@ export function PriceRangeInputs({
                 </div>
 
                 <div className="space-y-2">
-                    <label
-                        htmlFor="price-to"
-                        className="block text-sm text-muted-foreground"
-                    >
+                    <label htmlFor="price-to" className="block text-sm text-muted-foreground">
                         To
                     </label>
                     <Input

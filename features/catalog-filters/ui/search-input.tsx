@@ -1,16 +1,16 @@
 "use client";
 
-import {useEffect, useRef} from "react";
-import {Search} from "lucide-react";
-import {Input} from "@/shared/ui/input";
-import {useFilterParams} from "@/features/catalog-filters/model/use-filter-params";
+import { useEffect, useRef } from "react";
+import { Search } from "lucide-react";
+import { Input } from "@/shared/ui/input";
+import { useFilterParams } from "@/features/catalog-filters/model/use-filter-params";
 
 type Props = {
     defaultValue: string;
 };
 
-export function SearchInput({defaultValue}: Props) {
-    const {updateFilters} = useFilterParams();
+export function SearchInput({ defaultValue }: Props) {
+    const { updateFilters } = useFilterParams();
     const inputRef = useRef<HTMLInputElement | null>(null);
     const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     const lastCommittedValueRef = useRef(defaultValue);
@@ -46,17 +46,14 @@ export function SearchInput({defaultValue}: Props) {
                 return;
             }
 
-            updateFilters({q: nextValue});
+            updateFilters({ q: nextValue });
             lastCommittedValueRef.current = nextValue;
         }, 300);
     }
 
     return (
         <div className="space-y-2">
-            <label
-                htmlFor="search-products"
-                className="block text-sm font-medium text-foreground"
-            >
+            <label htmlFor="search-products" className="block text-sm font-medium text-foreground">
                 Search catalog
             </label>
 

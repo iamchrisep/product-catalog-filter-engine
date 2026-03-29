@@ -5,26 +5,26 @@ import type { FilterOptionCount } from "@/entities/product/model/filtering";
 import { useFilterParams } from "@/features/catalog-filters/model/use-filter-params";
 
 type Props = {
-  availableBrands: FilterOptionCount[];
-  selectedBrands: string[];
+    availableBrands: FilterOptionCount[];
+    selectedBrands: string[];
 };
 
 export function BrandMultiSelect({ availableBrands, selectedBrands }: Props) {
-  const { updateFilters } = useFilterParams();
+    const { updateFilters } = useFilterParams();
 
-  return (
-    <FacetMultiSelect
-      legend="Brands"
-      emptyMessage="No brands available"
-      availableOptions={availableBrands}
-      selectedValues={selectedBrands}
-      onToggle={(brand) => {
-        const nextBrands = selectedBrands.includes(brand)
-          ? selectedBrands.filter((item) => item !== brand)
-          : [...selectedBrands, brand];
+    return (
+        <FacetMultiSelect
+            legend="Brands"
+            emptyMessage="No brands available"
+            availableOptions={availableBrands}
+            selectedValues={selectedBrands}
+            onToggle={(brand) => {
+                const nextBrands = selectedBrands.includes(brand)
+                    ? selectedBrands.filter((item) => item !== brand)
+                    : [...selectedBrands, brand];
 
-        updateFilters({ brands: nextBrands });
-      }}
-    />
-  );
+                updateFilters({ brands: nextBrands });
+            }}
+        />
+    );
 }

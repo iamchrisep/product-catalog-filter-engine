@@ -1,13 +1,7 @@
 "use client";
 
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from "@/shared/ui/select";
-import type {SelectOption} from "@/features/catalog-filters/model/filter-config";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/ui/select";
+import type { SelectOption } from "@/features/catalog-filters/model/filter-config";
 
 type PrimitiveValue = string | number;
 
@@ -26,16 +20,16 @@ type Props<T extends PrimitiveValue> = {
 const EMPTY_OPTION_VALUE = "__all__";
 
 export function FilterSelectField<T extends PrimitiveValue>({
-                                                                id,
-                                                                label,
-                                                                ariaLabel,
-                                                                value,
-                                                                options,
-                                                                placeholder,
-                                                                emptyOptionLabel,
-                                                                onChange,
-                                                                className,
-                                                            }: Props<T>) {
+    id,
+    label,
+    ariaLabel,
+    value,
+    options,
+    placeholder,
+    emptyOptionLabel,
+    onChange,
+    className,
+}: Props<T>) {
     const normalizedValue = value === "" ? EMPTY_OPTION_VALUE : String(value);
 
     const normalizedOptions = emptyOptionLabel
@@ -75,7 +69,7 @@ export function FilterSelectField<T extends PrimitiveValue>({
                         .filter(Boolean)
                         .join(" ")}
                 >
-                    <SelectValue placeholder={placeholder}/>
+                    <SelectValue placeholder={placeholder} />
                 </SelectTrigger>
 
                 <SelectContent className="rounded-xl border-border/70 shadow-lg">
