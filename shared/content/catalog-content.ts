@@ -1,4 +1,4 @@
-export const CATALOG_BADGE_TEXT = "Faceted catalog demo";
+export const CATALOG_BADGE_TEXT = "Source code";
 
 export const CATALOG_TITLE = "Product Catalog Filter Engine";
 

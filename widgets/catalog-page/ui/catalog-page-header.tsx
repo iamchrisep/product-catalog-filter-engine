@@ -1,3 +1,4 @@
+import { ArrowRight } from "lucide-react";
 import { Badge } from "@/shared/ui/badge";
 import {
     CATALOG_BADGE_TEXT,
@@ -9,10 +10,15 @@ import {
 export function CatalogPageHeader() {
     return (
         <section className="mb-8 space-y-5">
-            <div className="inline-flex items-center gap-2 rounded-full border border-border/70 bg-card px-3 py-1.5 text-xs font-medium text-muted-foreground shadow-sm">
+            <a
+                className="inline-flex items-center gap-2 rounded-full border border-border/70 bg-card px-3 py-1.5 text-xs font-medium text-muted-foreground shadow-sm"
+                href="https://github.com/iamchrisep/product-catalog-filter-engine"
+                target="_blank"
+            >
                 <span className="h-2 w-2 rounded-full bg-primary" />
                 {CATALOG_BADGE_TEXT}
-            </div>
+                <ArrowRight aria-hidden="true" className="h-4 w-4" />
+            </a>
 
             <div className="space-y-3">
                 <h1 className="max-w-4xl text-4xl font-semibold tracking-tight text-foreground md:text-5xl">
