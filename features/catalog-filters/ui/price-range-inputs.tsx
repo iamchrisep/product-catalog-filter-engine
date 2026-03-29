@@ -1,125 +1,146 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { Input } from "@/shared/ui/input";
-import { useDebouncedValue } from "@/features/catalog-filters/model/use-debounced-value";
-import { useFilterParams } from "@/features/catalog-filters/model/use-filter-params";
+import {useEffect, useRef} from "react";
+import {Input} from "@/shared/ui/input";
+import {useFilterParams} from "@/features/catalog-filters/model/use-filter-params";
 
 type Props = {
-  priceFrom?: number;
-  priceTo?: number;
-  minPrice: number;
-  maxPrice: number;
+    priceFrom?: number;
+    priceTo?: number;
+    minPrice: number;
+    maxPrice: number;
 };
 
 export function PriceRangeInputs({
-  priceFrom,
-  priceTo,
-  minPrice,
-  maxPrice,
-}: Props) {
-  const [fromValue, setFromValue] = useState(priceFrom ? String(priceFrom) : "");
-  const [toValue, setToValue] = useState(priceTo ? String(priceTo) : "");
+                                     priceFrom,
+                                     priceTo,
+                                     minPrice,
+                                     maxPrice,
+                                 }: Props) {
+    const {updateFilters} = useFilterParams();
 
-  const debouncedFrom = useDebouncedValue(fromValue, 300);
-  const debouncedTo = useDebouncedValue(toValue, 300);
-
-  const { updateFilters } = useFilterParams();
-
-  const isFirstRender = useRef(true);
-  const isSyncingFromUrl = useRef(false);
-  const prevPriceFrom = useRef(priceFrom);
-  const prevPriceTo = useRef(priceTo);
-
-  useEffect(() => {
-    const priceFromChanged = prevPriceFrom.current !== priceFrom;
-    const priceToChanged = prevPriceTo.current !== priceTo;
-
-    if (priceFromChanged || priceToChanged) {
-      prevPriceFrom.current = priceFrom;
-      prevPriceTo.current = priceTo;
-
-      isSyncingFromUrl.current = true;
-      setFromValue(priceFrom ? String(priceFrom) : "");
-      setToValue(priceTo ? String(priceTo) : "");
-    }
-  }, [priceFrom, priceTo]);
-
-  useEffect(() => {
-    if (isFirstRender.current) {
-      isFirstRender.current = false;
-      return;
-    }
-
-    if (debouncedFrom !== fromValue || debouncedTo !== toValue) {
-      return;
-    }
-
-    if (isSyncingFromUrl.current) {
-      isSyncingFromUrl.current = false;
-      return;
-    }
-
-    const normalizedFrom = debouncedFrom ? Number(debouncedFrom) : undefined;
-    const normalizedTo = debouncedTo ? Number(debouncedTo) : undefined;
-
-    if (normalizedFrom === priceFrom && normalizedTo === priceTo) {
-      return;
-    }
-
-    updateFilters({
-      priceFrom: normalizedFrom,
-      priceTo: normalizedTo,
+    const fromRef = useRef<HTMLInputElement | null>(null);
+    const toRef = useRef<HTMLInputElement | null>(null);
+    const lastCommittedRef = useRef({
+        priceFrom,
+        priceTo,
     });
-  }, [
-    debouncedFrom,
-    debouncedTo,
-    fromValue,
-    toValue,
-    priceFrom,
-    priceTo,
-    updateFilters,
-  ]);
 
-  return (
-    <fieldset className="space-y-3">
-      <legend className="text-sm font-medium text-foreground">Price Range</legend>
+    useEffect(() => {
+        if (fromRef.current) {
+            const nextFrom = priceFrom !== undefined ? String(priceFrom) : "";
+            if (fromRef.current.value !== nextFrom) {
+                fromRef.current.value = nextFrom;
+            }
+        }
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="space-y-2">
-          <label htmlFor="price-from" className="block text-sm text-muted-foreground">
-            From
-          </label>
-          <Input
-            id="price-from"
-            type="number"
-            inputMode="decimal"
-            min={minPrice}
-            max={maxPrice}
-            placeholder={`Min $${minPrice}`}
-            value={fromValue}
-            onChange={(e) => setFromValue(e.target.value)}
-            className="h-11 rounded-xl border-border/70 bg-background shadow-sm"
-          />
-        </div>
+        if (toRef.current) {
+            const nextTo = priceTo !== undefined ? String(priceTo) : "";
+            if (toRef.current.value !== nextTo) {
+                toRef.current.value = nextTo;
+            }
+        }
 
-        <div className="space-y-2">
-          <label htmlFor="price-to" className="block text-sm text-muted-foreground">
-            To
-          </label>
-          <Input
-            id="price-to"
-            type="number"
-            inputMode="decimal"
-            min={minPrice}
-            max={maxPrice}
-            placeholder={`Max $${maxPrice}`}
-            value={toValue}
-            onChange={(e) => setToValue(e.target.value)}
-            className="h-11 rounded-xl border-border/70 bg-background shadow-sm"
-          />
-        </div>
-      </div>
-    </fieldset>
-  );
+        lastCommittedRef.current = {
+            priceFrom,
+            priceTo,
+        };
+    }, [priceFrom, priceTo]);
+
+    function commitValues() {
+        const rawFrom = fromRef.current?.value.trim() ?? "";
+        const rawTo = toRef.current?.value.trim() ?? "";
+
+        const normalizedFrom = rawFrom === "" ? undefined : Number(rawFrom);
+        const normalizedTo = rawTo === "" ? undefined : Number(rawTo);
+
+        const safeFrom =
+            normalizedFrom !== undefined && Number.isFinite(normalizedFrom)
+                ? normalizedFrom
+                : undefined;
+
+        const safeTo =
+            normalizedTo !== undefined && Number.isFinite(normalizedTo)
+                ? normalizedTo
+                : undefined;
+
+        if (
+            safeFrom === lastCommittedRef.current.priceFrom &&
+            safeTo === lastCommittedRef.current.priceTo
+        ) {
+            return;
+        }
+
+        updateFilters({
+            priceFrom: safeFrom,
+            priceTo: safeTo,
+        });
+
+        lastCommittedRef.current = {
+            priceFrom: safeFrom,
+            priceTo: safeTo,
+        };
+    }
+
+    function handleKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
+        if (event.key !== "Enter") {
+            return;
+        }
+
+        event.preventDefault();
+        commitValues();
+        event.currentTarget.blur();
+    }
+
+    return (
+        <fieldset className="space-y-3">
+            <legend className="text-sm font-medium text-foreground">Price Range</legend>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+                <div className="space-y-2">
+                    <label
+                        htmlFor="price-from"
+                        className="block text-sm text-muted-foreground"
+                    >
+                        From
+                    </label>
+                    <Input
+                        ref={fromRef}
+                        id="price-from"
+                        type="number"
+                        inputMode="decimal"
+                        min={minPrice}
+                        max={maxPrice}
+                        placeholder={`Min $${minPrice}`}
+                        defaultValue={priceFrom !== undefined ? String(priceFrom) : ""}
+                        onBlur={commitValues}
+                        onKeyDown={handleKeyDown}
+                        className="h-11 rounded-xl border-border/70 bg-background shadow-sm"
+                    />
+                </div>
+
+                <div className="space-y-2">
+                    <label
+                        htmlFor="price-to"
+                        className="block text-sm text-muted-foreground"
+                    >
+                        To
+                    </label>
+                    <Input
+                        ref={toRef}
+                        id="price-to"
+                        type="number"
+                        inputMode="decimal"
+                        min={minPrice}
+                        max={maxPrice}
+                        placeholder={`Max $${maxPrice}`}
+                        defaultValue={priceTo !== undefined ? String(priceTo) : ""}
+                        onBlur={commitValues}
+                        onKeyDown={handleKeyDown}
+                        className="h-11 rounded-xl border-border/70 bg-background shadow-sm"
+                    />
+                </div>
+            </div>
+        </fieldset>
+    );
 }

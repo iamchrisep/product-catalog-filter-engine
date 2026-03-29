@@ -18,11 +18,13 @@ const pageNumber = z.preprocess((value) => {
   return Number.isFinite(parsed) ? parsed : 1;
 }, z.number().int().min(1));
 
+export const PER_PAGE_VALUES = [6, 9, 12, 18] as const;
+export type PerPageValue = (typeof PER_PAGE_VALUES)[number];
 const perPageNumber = z.preprocess((value) => {
-  if (value === undefined || value === null || value === "") return 9;
+  if (value === undefined || value === null || value === "") return PER_PAGE_VALUES[1];
   const parsed = Number(value);
-  return Number.isFinite(parsed) ? parsed : 9;
-}, z.union([z.literal(6), z.literal(9), z.literal(12), z.literal(18)]));
+  return Number.isFinite(parsed) ? parsed : PER_PAGE_VALUES[1];
+}, z.union([z.literal(PER_PAGE_VALUES[0]), z.literal(PER_PAGE_VALUES[1]), z.literal(PER_PAGE_VALUES[2]), z.literal(PER_PAGE_VALUES[3])]));
 
 const commaSeparatedArray = z.preprocess((value) => {
   if (value === undefined || value === null || value === "") return [];
@@ -48,7 +50,7 @@ export const filterSchema = z.object({
     .optional()
     .default("featured"),
   page: pageNumber.default(1),
-  perPage: perPageNumber.default(9),
+  perPage: perPageNumber.default(PER_PAGE_VALUES[1]),
 });
 
 export type FilterValues = z.infer<typeof filterSchema>;
